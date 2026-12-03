@@ -79,6 +79,8 @@ Files in `forecasts/model-output/OHTJHU-FLUFFHEAD/` for these dates are the ones
 | 2026-11-07 | main | [#4003](https://github.com/cdcepi/FluSight-forecast-hub/pull/4003) |
 | 2026-11-14 | main | [#4101](https://github.com/cdcepi/FluSight-forecast-hub/pull/4101) |
 | 2026-11-21 | momentum alternate (main version in `forecasts/archive/`) | [#4154](https://github.com/cdcepi/FluSight-forecast-hub/pull/4154) |
+| 2026-11-28 | momentum alternate (main version in `forecasts/archive/`) | [#4206](https://github.com/cdcepi/FluSight-forecast-hub/pull/4206) |
+| 2026-12-05 | momentum alternate (main version in `forecasts/archive/`) | [#4300](https://github.com/cdcepi/FluSight-forecast-hub/pull/4300) |
 
 The 2026-10-31 file was not submitted.
 
