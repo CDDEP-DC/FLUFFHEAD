@@ -1,0 +1,3 @@
+location,date,median,sd,note
+49,2026-12-05,233,0.17,"Utah: 49% of hospitals reported (95% the week before; 44 vs 180 admissions). Estimate: Nov 28 nowcast x Dec 5/Nov 28 change in flu % of ED visits x this week's admissions-over-ED factor from 45 other states (+0.228 log); sd from the 2023-26 backtest of this estimator (0.16-0.17)"
+16,2026-12-05,90,0.17,"Idaho: 64% of hospitals reported (81% three weeks earlier; 22 vs 73 admissions). Same ED-based estimate as Utah"

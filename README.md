@@ -58,6 +58,10 @@ Run this after the hub's target data updates on Wednesday. Output goes to `forec
 | `--strains 2` | Add a variant; see `--variant-origin` and the other `--variant-*` options |
 | `--one-pass` | Skip the national pass |
 
+**Nowcast overrides.** When a state's latest report is broken in a way the revision model can't fix (for example, half its hospitals missing from a week), put an estimate in `data/nowcast-overrides/<reference date>.csv` with columns `location,date,median,sd,note` (sd on the log scale) and rerun the affected regions with `--groups`, after moving their files in `runs/<date>/regions/` and `regions/pass1/` aside. The fits use the median, horizon -1 uses the distribution, and the report lists each override with its note. FLUFFHEADMetro regions in the same states need the same rerun with `FLUFFHEAD_VARIANT=local`.
+
+**FLUFFHEADMetro report.** The Metro run writes `forecasts-local/reports/<date>-report.html`: each location's reported series, forecast bands and last week's median, with checks. Rebuild it with `FLUFFHEAD_VARIANT=local python -m fluffhead report --reference-date <date>`.
+
 To download the day's station humidity for every region ahead of a run, use `python -m fluffhead weather`; it goes to `cache/weather/`.
 
 Finished regions are skipped, so an interrupted run resumes. Move `runs/<date>/` aside to start a date over.
@@ -81,6 +85,7 @@ Files in `forecasts/model-output/OHTJHU-FLUFFHEAD/` for these dates are the ones
 | 2026-11-21 | momentum alternate (main version in `forecasts/archive/`) | [#4154](https://github.com/cdcepi/FluSight-forecast-hub/pull/4154) |
 | 2026-11-28 | momentum alternate (main version in `forecasts/archive/`) | [#4206](https://github.com/cdcepi/FluSight-forecast-hub/pull/4206) |
 | 2026-12-05 | momentum alternate (main version in `forecasts/archive/`) | [#4300](https://github.com/cdcepi/FluSight-forecast-hub/pull/4300) |
+| 2026-12-12 | main, with Utah and Idaho's Dec 5 admissions replaced by ED-based estimates (version without them in `forecasts/archive/`) | [#4350](https://github.com/cdcepi/FluSight-forecast-hub/pull/4350) |
 
 The 2026-10-31 file was not submitted.
 
