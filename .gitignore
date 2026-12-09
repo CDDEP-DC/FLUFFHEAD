@@ -25,3 +25,6 @@ runs-local/*/*
 .env
 .venv-greasypop/
 .venv-geopops/
+
+# macOS metadata files
+._*

@@ -97,6 +97,8 @@ def load_week(ref_date: dt.date, nowcast: bool = True) -> WeekData:
         dates = [last_obs - pd.Timedelta(weeks=k) for k in range(C.NOWCAST_WEEKS)]
         prior = nc.prior_forecasts(C.FORECAST_DIR, C.HOSP_TARGET, dates, C.LOG_OFFSET)
     revised, table = nc.nowcast(series, models, prior, C.LOG_OFFSET, adjust=nowcast)
+    if nowcast:
+        revised, table = override_nowcast(ref_date, revised, table, warnings)
     rev = pd.concat([s.rename("value").rename_axis("date").reset_index().assign(location=loc)
                      for loc, s in revised.items()], ignore_index=True)
     from .calibrate import season_start
@@ -106,6 +108,38 @@ def load_week(ref_date: dt.date, nowcast: bool = True) -> WeekData:
     elif activity.index.max() < last_obs:
         warnings.append(f"NSSP ED data end {activity.index.max().date()}; later weeks reuse the last shares")
     return WeekData(ref_date, last_obs, locations, rev, table, warnings, activity, cur)
+
+
+OVERRIDE_DIR = C.REPO / "data" / "nowcast-overrides"
+
+
+def override_nowcast(ref_date: dt.date, revised: dict[str, pd.Series], table: pd.DataFrame,
+                     warnings: list[str]) -> tuple[dict[str, pd.Series], pd.DataFrame]:
+    """Replace nowcasts with hand estimates from data/nowcast-overrides/<ref_date>.csv (columns location,
+    date, median, sd on log(x + LOG_OFFSET), note), for reports the revision model can't fix, e.g. half
+    of a state's hospitals missing from a week. The fits use the median; horizon -1 the distribution."""
+    path = OVERRIDE_DIR / f"{ref_date}.csv"
+    if not path.exists():
+        return revised, table
+    ov = pd.read_csv(path, dtype={"location": str}, parse_dates=["date"])
+    table = table.copy()
+    for r in ov.itertuples():
+        if r.location not in revised or r.date not in revised[r.location].index:
+            raise ValueError(f"nowcast override {path.name}: no reported {r.location} {r.date.date()}")
+        revised[r.location] = revised[r.location].copy()
+        revised[r.location].loc[r.date] = float(r.median)
+        i = (table.location == r.location) & (table.date == r.date)
+        if i.any():
+            table.loc[i, ["median", "mu", "sd", "shift"]] = [float(r.median), np.log(r.median + C.LOG_OFFSET),
+                                                            float(r.sd), np.nan]
+        else:
+            table = pd.concat([table, pd.DataFrame([dict(location=r.location, date=r.date, median=float(r.median),
+                                                         mu=np.log(r.median + C.LOG_OFFSET), sd=float(r.sd))])],
+                              ignore_index=True)
+        msg = f"nowcast override: {r.location} {r.date.date()} median {r.median:g} (sd {r.sd:g}): {r.note}"
+        log.warning(msg)
+        warnings.append(msg)
+    return revised, table
 
 
 # ------------------------------------------------------------------ regions
@@ -395,6 +429,11 @@ def run(ref_date: dt.date, groups: list[str] | None = None, workers: int = 4, n_
     if C.LOCAL:                  # FLUFFHEADMetro: the Flu MetroCast file instead (local.py)
         from . import local
         path, problems = local.write(ref_date, region_dir)
+        try:
+            from . import local_report
+            local_report.write(ref_date)
+        except Exception:            # the report must never stop the submission
+            log.exception("FLUFFHEADMetro report failed")
         return wk, None, None, None, problems, path
     df, noisy, weeks, problems, absent = combine(wk, region_dir)
     path = S.save(df, ref_date)

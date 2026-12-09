@@ -160,6 +160,10 @@ def cmd_report(args) -> int:
     from . import report
     from . import pipeline as P
     ref = args.reference_date or P.reference_date_for(dt.date.today())
+    if C.LOCAL:                  # FLUFFHEADMetro: rebuilt from the week's hub file (local_report.py)
+        from . import local_report
+        print(local_report.write(ref))
+        return 0
     d = C.FORECAST_DIR / "reports"
     payload = json.loads((d / f"{ref}-data.json").read_text())
     print(report.render(payload, d / f"{ref}-report.html"))
