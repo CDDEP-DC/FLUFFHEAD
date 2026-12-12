@@ -77,6 +77,11 @@ def build(ref: dt.date) -> dict:
         for r in pd.read_csv(ov, dtype={"location": str}).itertuples():
             checks.append(("warning", f"nowcast override, state {r.location} {r.date}: {r.median:g} admissions — {r.note}"))
 
+    # lab subtype check (labs.py): the other A subtype or influenza B gaining
+    from . import labs
+    lab_checks, _ = labs.report_section(ref.date(), labs.run_subtype(region_dir))
+    checks += [(c["level"] if c["level"] == "warning" else "info", c["text"]) for c in lab_checks]
+
     # left out
     try:
         tasks = L.hub_tasks()

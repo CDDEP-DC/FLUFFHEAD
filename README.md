@@ -62,6 +62,10 @@ Run this after the hub's target data updates on Wednesday. Output goes to `forec
 
 **FLUFFHEADMetro report.** The Metro run writes `forecasts-local/reports/<date>-report.html`: each location's reported series, forecast bands and last week's median, with checks. Rebuild it with `FLUFFHEAD_VARIANT=local python -m fluffhead report --reference-date <date>`.
 
+**Outside data.** `python -m fluffhead outside` saves the current version of surveillance data that may lead NHSN (NYSDOH lab-confirmed cases and hospitalizations, CDPH test positivity, NYC Health cases and ED visits) to `data/outside/<source>/<publication date>.csv.gz`, skipping versions already saved. The forecast and `local/aws/pack.sh` run it. Nothing in the forecast uses these yet: they are kept so their revisions and lead over NHSN can be measured with the data as it was first published (`outside.load`).
+
+**Subtype check.** Both weekly reports read US lab data from WHO FluNet (the CDC public health and clinical lab data shown in FluView; `labs.py`) and pool the last 3 weeks. A warning appears when the A subtype the run does not assume (`--subtype`, default H1N1) reaches 20% of subtyped viruses (above 50%: re-run with the other subtype), or when influenza B reaches 20% of positives; the model simulates influenza A only, so a B wave would not be in the forecast. The main report also shows the last 10 weeks in a table.
+
 To download the day's station humidity for every region ahead of a run, use `python -m fluffhead weather`; it goes to `cache/weather/`.
 
 Finished regions are skipped, so an interrupted run resumes. Move `runs/<date>/` aside to start a date over.

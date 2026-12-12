@@ -15,6 +15,8 @@ Weekly:
                              week's saved regions, e.g. after Wednesday's NSSP release
     fluffhead weather        download today's station humidity for every region into cache/weather
                              (local/aws/pack.sh runs it, so the AWS instance doesn't wait on it)
+    fluffhead outside        save this week's outside surveillance data (NY cases, CA positivity,
+                             NYC) so their revisions can be measured (outside.py); forecast runs it too
     fluffhead maryland       Maryland hospital forecasts and MDH's masking-trigger outlook, from the
                              week's state samples (maryland.py; not for the hub)
 
@@ -189,6 +191,13 @@ def cmd_weather(args) -> int:
     return 0
 
 
+def cmd_outside(args) -> int:
+    from . import outside
+    for k, v in outside.snapshot(args.sources).items():
+        print(f"{k}: {v}")
+    return 0
+
+
 def cmd_maryland(args) -> int:
     from . import maryland as M
     s = M.run(args.reference_date, with_history=args.history)
@@ -266,6 +275,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("weather")
     p.add_argument("--groups", nargs="*")
     p.set_defaults(fn=cmd_weather)
+    p = sub.add_parser("outside", help="save outside surveillance data versions (not used by the forecast)")
+    p.add_argument("--sources", nargs="*")
+    p.set_defaults(fn=cmd_outside)
     p = sub.add_parser("maryland", help="hospital forecasts and MDH masking-trigger outlook (not for the hub)")
     p.add_argument("--reference-date", type=_date, required=True)
     p.add_argument("--history", action="store_true", help="also score the trigger forecast on past seasons")

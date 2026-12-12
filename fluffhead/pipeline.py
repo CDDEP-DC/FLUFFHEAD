@@ -422,6 +422,11 @@ def run(ref_date: dt.date, groups: list[str] | None = None, workers: int = 4, n_
         two_pass: bool = True, draw_workers: int = 1, order: str = "largest"):
     wk = load_week(ref_date, nowcast=nowcast)
     groups = groups or built_groups()
+    try:                         # outside data versions, for revision studies; never stops the run
+        from . import outside
+        outside.snapshot()
+    except Exception:
+        log.exception("outside data snapshot failed")
     W.prefetch(groups)     # station downloads once, before workers share the cache
     region_dir = run_regions(wk, groups, workers, n_draws, n_keep, n_cont, scenario, draw_workers, order)
     if two_pass:

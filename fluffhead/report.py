@@ -4,7 +4,8 @@ Written to forecasts/reports/<ref>-report.html (works offline, no external
 scripts), with the data behind it in <ref>-data.json. It shows:
 
     checks          validation errors, missing or poorly fitted regions, large
-                    nowcast revisions, big jumps from last week's forecast, low coverage
+                    nowcast revisions, big jumps from last week's forecast, low coverage,
+                    and the lab subtype check (labs.py: the other A subtype or influenza B gaining)
     locations       reported data, nowcast, forecast fan to the end of the season,
                     last week's forecast, rate-change and peak distributions
     small multiples every location at a glance
@@ -88,6 +89,9 @@ def build_data(wk, df: pd.DataFrame, noisy: dict, weeks: pd.DatetimeIndex, probl
     now = wk.nowcasts
     checks = [{"level": "error", "text": p} for p in problems]
     checks += [{"level": "warning", "text": w} for w in wk.warnings]
+    from . import labs
+    lab_checks, lab_table = labs.report_section(ref, labs.run_subtype(region_dir))
+    checks += lab_checks
 
     regions = _regions(region_dir, weeks)
     missing = [r["name"] for r in regions if not r["built"]]
@@ -169,7 +173,7 @@ def build_data(wk, df: pd.DataFrame, noisy: dict, weeks: pd.DatetimeIndex, probl
                     "us_coverage": _r(cov.drop(list(C.SCALED_STATES), errors="ignore").simulated.sum()
                                       / cov.drop(list(C.SCALED_STATES), errors="ignore")["pop"].sum() * 100, 1),
                     "n_samples": int(len(next(iter(noisy.values())))) if noisy else 0},
-        "checks": checks, "locations": loc_data, "table": table, "regions": regions,
+        "checks": checks, "locations": loc_data, "table": table, "regions": regions, "labs": lab_table,
     }
 
 

@@ -74,7 +74,7 @@ th { color: var(--ink-2); font-weight: 600; font-size: 12px; cursor: pointer; po
 tbody tr:hover { background: color-mix(in srgb, var(--s-forecast) 8%, transparent); }
 .tablewrap { overflow-x: auto; }
 .scroll { max-height: 360px; overflow-y: auto; }
-.scroll th { top: 0; }
+.scroll th, .tablewrap th { top: 0; }   /* inside a scrolling wrapper, offset 0 (41px hid the first row) */
 .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .multiples .card { padding: 10px; margin: 0; cursor: pointer; }
 .multiples .name { font-size: 12px; font-weight: 600; margin-bottom: 2px; display: flex; justify-content: space-between; }
@@ -100,6 +100,7 @@ button.theme { margin-left: auto; font: inherit; font-size: 12px; background: no
     <div class="tiles" id="tiles"></div>
     <div class="card"><h2>Checks before submitting</h2><ul class="checks" id="checks"></ul></div>
     <div class="card"><h2>United States</h2><div id="us-chart"></div></div>
+    <div class="card" id="labs-card" hidden><h2>Which viruses are circulating</h2><p class="note">US laboratory data from WHO FluNet (the CDC data in FluView), by week ending. Clinical labs: specimens tested, percent positive, influenza B's share of positives. Public health labs: influenza A subtypes and B lineages. The latest week is usually incomplete.</p><div class="tablewrap" id="labs"></div></div>
   </section>
   <section id="tab-locations" hidden>
     <div class="row"><label for="loc">Location</label><select id="loc"></select><span class="sub" id="loc-note"></span></div>
@@ -364,6 +365,14 @@ function overview() {
   const cs = D.checks.slice().sort((a, b) => order[a.level] - order[b.level]);
   if (!cs.length) { const li = el("li"); li.append(el("span", { class: "badge ok" }, "ok"), el("span", {}, "No problems found.")); ul.append(li); }
   for (const c of cs) { const li = el("li"); li.append(el("span", { class: "badge " + c.level }, c.level), el("span", {}, c.text)); ul.append(li); }
+  if (D.labs && D.labs.length) {
+    $("#labs-card").hidden = false;
+    const n = (v) => v == null ? "–" : Math.round(v).toLocaleString();
+    makeTable($("#labs"), [{ key: "week", label: "Week ending", left: true }, { key: "tests", label: "Specimens", f: n },
+      { key: "pct_pos", label: "% positive" }, { key: "pct_b", label: "% B of positives" }, { key: "h1", label: "A H1N1", f: n },
+      { key: "h3", label: "A H3N2", f: n }, { key: "a_nst", label: "A not subtyped", f: n }, { key: "bvic", label: "B Victoria", f: n },
+      { key: "byam", label: "B Yamagata", f: n }], D.labs);
+  }
   if (us) fanChart($("#us-chart"), "US", { from: addWeeks(D.last_obs, -16) }); else $("#us-chart").textContent = "No US forecast this week (not every jurisdiction has one).";
 }
 function locations() {
