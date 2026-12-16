@@ -90,6 +90,7 @@ Files in `forecasts/model-output/OHTJHU-FLUFFHEAD/` for these dates are the ones
 | 2026-11-28 | momentum alternate (main version in `forecasts/archive/`) | [#4206](https://github.com/cdcepi/FluSight-forecast-hub/pull/4206) |
 | 2026-12-05 | momentum alternate (main version in `forecasts/archive/`) | [#4300](https://github.com/cdcepi/FluSight-forecast-hub/pull/4300) |
 | 2026-12-12 | main, with Utah and Idaho's Dec 5 admissions replaced by ED-based estimates (version without them in `forecasts/archive/`) | [#4350](https://github.com/cdcepi/FluSight-forecast-hub/pull/4350) |
+| 2026-12-19 | momentum alternate (main version in `forecasts/archive/`) | [#4430](https://github.com/cdcepi/FluSight-forecast-hub/pull/4430) |
 
 The 2026-10-31 file was not submitted.
 
