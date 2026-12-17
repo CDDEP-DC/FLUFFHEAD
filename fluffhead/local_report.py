@@ -77,6 +77,13 @@ def build(ref: dt.date) -> dict:
         for r in pd.read_csv(ov, dtype={"location": str}).itertuples():
             checks.append(("warning", f"nowcast override, state {r.location} {r.date}: {r.median:g} admissions — {r.note}"))
 
+    # reporting term (reporting.py): newest week raised where fewer hospitals reported than usual
+    rp = C.RUNS_DIR / str(ref.date()) / "reporting.csv"
+    if rp.exists():
+        for r in pd.read_csv(rp, dtype={"location": str}).query("abs(shift) >= 0.05").itertuples():
+            checks.append(("info", f"reporting term, state {r.location} {r.date}: nowcast {r.nowcast:,.0f} -> "
+                                   f"{r.adjusted:,.0f} ({(np.exp(r.shift) - 1) * 100:+.0f}%)"))
+
     # lab subtype check (labs.py): the other A subtype or influenza B gaining
     from . import labs
     lab_checks, _ = labs.report_section(ref.date(), labs.run_subtype(region_dir))

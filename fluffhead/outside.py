@@ -15,6 +15,9 @@ pass between runs).
   nyc        NYC Health respiratory illness data (github.com/nychealth/respiratory-illness-data):
              lab-reported cases, ED visits and admissions. Posted Thursdays. The repository's commit
              history already keeps every version; this copy is for convenience.
+  nhsn_rep   NHSN preliminary release (data.cdc.gov mpgq-jmmr): hospitals reporting flu admissions by
+             jurisdiction and week, saved under the release's newest week. Used by the nowcast's
+             reporting term (reporting.py), which also saves it when the forecast runs.
 
     python -m fluffhead outside
 """
@@ -69,10 +72,17 @@ def _nyc() -> tuple[str, bytes]:
     return as_of, pd.concat(parts).to_csv(index=False).encode()
 
 
+def _nhsn_rep() -> tuple[str, bytes]:
+    from . import reporting
+    rel = reporting.fetch_release()
+    return str(rel.date.max().date()), rel.to_csv(index=False).encode()
+
+
 SOURCES = {"ny_cases": lambda: _socrata("q9gy-p34h"),
            "ny_hosp": lambda: _socrata("xbwj-hrbe"),
            "ca_resp": _ca,
-           "nyc": _nyc}
+           "nyc": _nyc,
+           "nhsn_rep": _nhsn_rep}
 
 
 def snapshot(sources=None) -> dict[str, str]:

@@ -97,6 +97,9 @@ def load_week(ref_date: dt.date, nowcast: bool = True) -> WeekData:
         dates = [last_obs - pd.Timedelta(weeks=k) for k in range(C.NOWCAST_WEEKS)]
         prior = nc.prior_forecasts(C.FORECAST_DIR, C.HOSP_TARGET, dates, C.LOG_OFFSET)
     revised, table = nc.nowcast(series, models, prior, C.LOG_OFFSET, adjust=nowcast)
+    if nowcast and C.REPORTING_TERM:     # newest week, where fewer hospitals reported than usual (reporting.py)
+        from . import reporting
+        revised, table = reporting.adjust(revised, table, last_obs, warnings, RUNS_DIR / str(ref_date))
     if nowcast:
         revised, table = override_nowcast(ref_date, revised, table, warnings)
     rev = pd.concat([s.rename("value").rename_axis("date").reset_index().assign(location=loc)

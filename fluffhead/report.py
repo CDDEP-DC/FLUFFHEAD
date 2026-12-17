@@ -88,7 +88,7 @@ def build_data(wk, df: pd.DataFrame, noisy: dict, weeks: pd.DatetimeIndex, probl
     obs = wk.revised.pivot_table(index="date", columns="location", values="value").reindex(weeks)
     now = wk.nowcasts
     checks = [{"level": "error", "text": p} for p in problems]
-    checks += [{"level": "warning", "text": w} for w in wk.warnings]
+    checks += [{"level": "info" if w.startswith("reporting term: ") else "warning", "text": w} for w in wk.warnings]
     from . import labs
     lab_checks, lab_table = labs.report_section(ref, labs.run_subtype(region_dir))
     checks += lab_checks

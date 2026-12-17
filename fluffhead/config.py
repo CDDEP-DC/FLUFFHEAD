@@ -84,6 +84,12 @@ REVISION_MIN_SD = 0.01
 NOWCAST_FALLBACK_SD = 0.05
 PRIOR_WEIGHT = 0.0     # weight on our own earlier forecast in the nowcast; 0 since 2026-11 (no gain in replays)
 LOG_OFFSET = 1.0
+# Reporting term (reporting.py): newest-week nowcast shift per unit log shortfall in hospitals reporting,
+# relative to the location's usual first-release shortfall, (below usual, above usual).
+REPORTING_TERM = True
+# Replay of the production nowcast, Jan 2025 - Jul 2026 (local/analysis/reporting_replay.py): below usual
+# -0.75 / -1.03 with either season held out, -0.88 on both; above usual unstable (-0.17 / +0.14), so 0.
+REPORTING_COEF = (-0.88, 0.0)
 
 # --------------------------------------------------------------- targets
 # (same definitions as flusight-fm; see the hub's README)
